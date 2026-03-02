@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.auto.mountsparse</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/__USERNAME__/bin/mount-sparsebundle.sh</string>
+  </array>
+
+  <!-- Triggers only when the specific external disk is mounted/unmounted -->
+  <key>WatchPaths</key>
+  <array>
+    <string>/Volumes/__DISCO_NOME__</string>
+  </array>
+
+  <!-- Also runs at login -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/mount_sparsebundle.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/mount_sparsebundle_error.log</string>
+</dict>
+</plist>
