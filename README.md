@@ -164,6 +164,39 @@ launchctl load ~/Library/LaunchAgents/com.auto.mountsparse.plist
 launchctl list | grep mountsparse
 ```
 
+### LaunchAgent does not load after reboot (blocked by Background Task Management)
+
+**Symptom:** `launchctl list | grep mountsparse` shows nothing after a reboot, but reloading manually works fine — the plist is valid (`plutil -lint` returns OK) and the agent is not disabled.
+
+**Cause:** macOS's Background Task Management (BTM) marked the agent as **disallowed**. When that happens, launchd silently skips loading it at login. This typically occurs after a macOS update, because the agent is attributed to `zsh` (the shell that ran `install.sh`) rather than to a proper app bundle.
+
+Confirm it in the unified log right after a reboot:
+
+```bash
+log show --last boot --predicate 'eventMessage CONTAINS[c] "mountsparse"' --info --style compact
+```
+
+If you see a line like the one below, BTM is blocking the agent:
+
+```
+disposition=[enabled, disallowed, notified], identifier=8.com.auto.mountsparse
+```
+
+**Fix (choose one):**
+
+1. **System Settings → General → Login Items & Extensions → "Allow in the Background"** — enable the entry related to the agent (it may appear as `zsh`).
+2. If the toggle is missing or doesn't stick (common for items attributed to a bare shell), reset the BTM database and reboot:
+
+```bash
+sudo sfltool resetbtm
+```
+
+Then reboot and verify the agent loads at login:
+
+```bash
+launchctl list | grep mountsparse
+```
+
 ### External disk name has spaces
 
 Avoid spaces in disk names. If needed, rename the disk in Finder (double-click the name) or in Terminal:
